@@ -1,0 +1,6 @@
+{
+  "name": "StayMess",
+  "description": "Mobile-first finder for student rooms and mess in Amravati with price categories, filters, and Google Maps links.",
+  "requestFramePermissions": [],
+  "majorCapabilities": []
+}
