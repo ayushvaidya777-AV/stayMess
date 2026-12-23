@@ -36,6 +36,7 @@ export interface Listing {
   ownerName: string;
   contact: string;
   address: string;
+  upiId?: string;
   image?: string;
   gallery?: string[];
   isOwnerListing?: boolean;
@@ -444,3 +445,66 @@ export function getEffectiveRating(baseRating: number, items: FeedbackItem[]): n
   return Math.round(combined * 10) / 10;
 }
 
+export type UpiAppScheme = 'upi' | 'tez' | 'phonepe' | 'paytmmp';
+
+const UPI_ID_REGEX = /^[a-zA-Z0-9._-]{2,64}@[a-zA-Z][a-zA-Z0-9]{1,31}$/;
+
+const UPI_SCHEME_PREFIXES: Record<UpiAppScheme, string> = {
+  upi: 'upi://pay',
+  tez: 'tez://upi/pay',
+  phonepe: 'phonepe://pay',
+  paytmmp: 'paytmmp://pay',
+};
+
+export function isValidUpiId(raw: string): boolean {
+  const trimmed = raw.trim();
+  return UPI_ID_REGEX.test(trimmed);
+}
+
+function sanitizeUpiText(raw: string, maxLength: number): string {
+  return raw
+    .replace(/[\u0000-\u001F\u007F]/g, '')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .slice(0, maxLength);
+}
+
+export interface UpiPaymentParams {
+  upiId: string;
+  payeeName: string;
+  amount: number;
+  note?: string;
+  scheme?: UpiAppScheme;
+}
+
+/**
+ * Builds a validated, percent-encoded NPCI UPI deep link for any compatible UPI app.
+ * Returns null if the UPI ID or amount is invalid.
+ */
+export function buildUpiPaymentUrl({
+  upiId,
+  payeeName,
+  amount,
+  note,
+  scheme = 'upi',
+}: UpiPaymentParams): string | null {
+  const cleanId = upiId.trim();
+  if (!isValidUpiId(cleanId)) return null;
+  if (!Number.isFinite(amount) || amount < 1 || amount > 100000) return null;
+
+  const prefix = UPI_SCHEME_PREFIXES[scheme];
+  if (!prefix) return null;
+
+  const params = new URLSearchParams();
+  params.set('pa', cleanId);
+  params.set('pn', sanitizeUpiText(payeeName, 50) || 'StayMess Owner');
+  params.set('am', amount.toFixed(2));
+  params.set('cu', 'INR');
+
+  const cleanNote = note ? sanitizeUpiText(note, 60) : '';
+  if (cleanNote) {
+    params.set('tn', cleanNote);
+  }
+
+  return `${prefix}?${params.toString()}`;
+}

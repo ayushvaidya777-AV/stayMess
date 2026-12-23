@@ -1,4 +1,4 @@
-import { Bookmark, Camera, ExternalLink, MapPin, Phone, Star } from 'lucide-react';
+import { Bookmark, Camera, ExternalLink, IndianRupee, MapPin, Phone, Star } from 'lucide-react';
 import {
   formatDistanceKm,
   formatRupees,
@@ -9,7 +9,7 @@ import {
 } from '../data';
 import { ListingImage } from './ListingImage';
 
-export type DetailsFocusSection = 'top' | 'photo' | 'feedback';
+export type DetailsFocusSection = 'top' | 'photo' | 'feedback' | 'payment';
 
 interface ListingCardProps {
   listing: Listing;
@@ -179,25 +179,36 @@ export function ListingCard({
         </div>
       </div>
 
-      {/* Actions: Solid amber primary + sleek dark outlined secondary */}
-      <div className="grid grid-cols-2 gap-2.5 p-5 pt-3">
+      {/* Actions: Solid amber primary + sleek dark outlined secondary + UPI trigger */}
+      <div className="space-y-2.5 p-5 pt-3">
+        <div className="grid grid-cols-2 gap-2.5">
+          <button
+            type="button"
+            onClick={() => onSelect(listing, 'top')}
+            className="inline-flex min-h-[44px] items-center justify-center rounded-xl bg-[#F5A623] px-3 py-2.5 text-sm font-semibold text-[#11151C] transition-colors duration-150 hover:bg-[#FFB638] active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F5A623] whitespace-nowrap"
+          >
+            Details
+          </button>
+
+          <a
+            href={mapUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl border border-white/16 bg-transparent px-3 py-2.5 text-sm font-semibold text-[#F4F6FA] transition-colors duration-150 hover:border-white/30 hover:bg-white/8 active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F5A623] whitespace-nowrap"
+          >
+            <span>Google Map</span>
+            <ExternalLink className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+          </a>
+        </div>
+
         <button
           type="button"
-          onClick={() => onSelect(listing, 'top')}
-          className="inline-flex min-h-[44px] items-center justify-center rounded-xl bg-[#F5A623] px-3 py-2.5 text-sm font-semibold text-[#11151C] transition-colors duration-150 hover:bg-[#FFB638] active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F5A623] whitespace-nowrap"
+          onClick={() => onSelect(listing, 'payment')}
+          className="inline-flex min-h-[44px] w-full items-center justify-center gap-1.5 rounded-xl border border-[#F5A623]/30 bg-[#232A38] px-3 py-2 text-xs font-semibold text-[#F5A623] transition-colors duration-150 hover:border-[#F5A623]/60 hover:bg-[#F5A623]/12 active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F5A623] whitespace-nowrap"
         >
-          Details
+          <IndianRupee className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+          <span>Pay via any UPI app</span>
         </button>
-
-        <a
-          href={mapUrl}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl border border-white/16 bg-transparent px-3 py-2.5 text-sm font-semibold text-[#F4F6FA] transition-colors duration-150 hover:border-white/30 hover:bg-white/8 active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F5A623] whitespace-nowrap"
-        >
-          <span>Google Map</span>
-          <ExternalLink className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-        </a>
       </div>
     </article>
   );

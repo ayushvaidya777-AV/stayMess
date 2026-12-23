@@ -3,6 +3,7 @@ import { Crosshair, Link2, Star, Trash2, Upload, X } from 'lucide-react';
 import {
   AMRAVATI_AREAS,
   getPriceCategory,
+  isValidUpiId,
   type AreaName,
   type Listing,
   type ListingType,
@@ -38,6 +39,7 @@ export function AddListingSheet({
   const [who, setWho] = useState<ListingWho>('Boys');
   const [ownerName, setOwnerName] = useState('');
   const [contact, setContact] = useState('');
+  const [upiId, setUpiId] = useState('');
   const [address, setAddress] = useState('');
   const [info, setInfo] = useState('');
   const [lat, setLat] = useState<string>('');
@@ -62,6 +64,7 @@ export function AddListingSheet({
       setWho(editingListing.who);
       setOwnerName(editingListing.ownerName);
       setContact(editingListing.contact);
+      setUpiId(editingListing.upiId ?? '');
       setAddress(editingListing.address);
       setInfo(editingListing.info);
       setLat(String(editingListing.lat));
@@ -81,6 +84,7 @@ export function AddListingSheet({
       setWho('Boys');
       setOwnerName('');
       setContact('');
+      setUpiId('');
       setAddress('');
       setInfo('');
       setLat('');
@@ -235,6 +239,7 @@ export function AddListingSheet({
     const trimmedName = name.trim();
     const trimmedOwner = ownerName.trim();
     const trimmedContact = contact.trim();
+    const trimmedUpiId = upiId.trim();
     const trimmedAddress = address.trim();
     const trimmedInfo = info.trim();
     const digitsOnly = trimmedContact.replace(/\D/g, '');
@@ -253,6 +258,10 @@ export function AddListingSheet({
     }
     if (digitsOnly.length < 10) {
       setFormError('Please enter a valid contact number (at least 10 digits).');
+      return;
+    }
+    if (trimmedUpiId && !isValidUpiId(trimmedUpiId)) {
+      setFormError('Please enter a valid UPI ID (e.g. name@okaxis) or leave it blank.');
       return;
     }
     if (trimmedAddress.length < 6) {
@@ -286,6 +295,7 @@ export function AddListingSheet({
       who,
       ownerName: trimmedOwner,
       contact: trimmedContact,
+      upiId: trimmedUpiId || undefined,
       address: trimmedAddress,
       info: trimmedInfo,
       lat: finalLat,
@@ -483,6 +493,25 @@ export function AddListingSheet({
               />
             </label>
           </div>
+
+          {/* Optional UPI ID for direct payments */}
+          <label className="flex flex-col gap-1">
+            <span className="flex items-center justify-between gap-2 text-xs font-semibold text-[#9BA6B6]">
+              <span>UPI ID (optional)</span>
+              <span className="font-normal text-[#78859A]">GPay, PhonePe, Paytm, BHIM</span>
+            </span>
+            <input
+              type="text"
+              inputMode="email"
+              autoCapitalize="none"
+              autoCorrect="off"
+              spellCheck={false}
+              value={upiId}
+              onChange={(e) => setUpiId(e.target.value)}
+              placeholder="e.g. name@okaxis or 98XXXXXXXX@ybl"
+              className={inputClass}
+            />
+          </label>
 
           {/* Complete address */}
           <label className="flex flex-col gap-1">

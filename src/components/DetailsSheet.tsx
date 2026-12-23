@@ -5,6 +5,7 @@ import {
   Check,
   Copy,
   ExternalLink,
+  IndianRupee,
   Link2,
   MapPin,
   Navigation,
@@ -31,6 +32,7 @@ import {
 import { FeedbackSection } from './FeedbackSection';
 import type { DetailsFocusSection } from './ListingCard';
 import { ListingImage } from './ListingImage';
+import { UpiPaymentSection } from './UpiPaymentSection';
 
 const MAX_UPLOAD_BYTES = 5 * 1024 * 1024; // 5 MB
 
@@ -78,8 +80,10 @@ export function DetailsSheet({
   const [copiedPhone, setCopiedPhone] = useState(false);
   const [copiedAddress, setCopiedAddress] = useState(false);
   const [activePhotoIdx, setActivePhotoIdx] = useState(0);
+  const [upiOpenTrigger, setUpiOpenTrigger] = useState(0);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const photoSectionRef = useRef<HTMLDivElement>(null);
+  const paymentSectionRef = useRef<HTMLDivElement>(null);
   const feedbackSectionRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -90,10 +94,15 @@ export function DetailsSheet({
     setCopiedPhone(false);
     setCopiedAddress(false);
     setActivePhotoIdx(0);
+    setUpiOpenTrigger(0);
 
     if (listing && focusSection === 'photo') {
       requestAnimationFrame(() => {
         photoSectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      });
+    } else if (listing && focusSection === 'payment') {
+      requestAnimationFrame(() => {
+        paymentSectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
       });
     } else if (listing && focusSection === 'feedback') {
       requestAnimationFrame(() => {
@@ -514,7 +523,7 @@ export function DetailsSheet({
                 <p className="text-base font-bold text-[#F5A623] tabular-nums">{listing.contact}</p>
               </div>
 
-              <div className="flex items-center gap-2 shrink-0">
+              <div className="flex flex-wrap items-center gap-2 shrink-0">
                 <a
                   href={getPhoneHref(listing.contact)}
                   className="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl bg-[#F5A623] px-3.5 text-sm font-semibold text-[#11151C] transition-colors hover:bg-[#FFB638] whitespace-nowrap"
@@ -522,6 +531,22 @@ export function DetailsSheet({
                   <Phone className="h-4 w-4 shrink-0" aria-hidden="true" />
                   Call
                 </a>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setUpiOpenTrigger((prev) => prev + 1);
+                    requestAnimationFrame(() => {
+                      paymentSectionRef.current?.scrollIntoView({
+                        behavior: 'smooth',
+                        block: 'start',
+                      });
+                    });
+                  }}
+                  className="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl border border-[#F5A623]/40 bg-[#F5A623]/12 px-3.5 text-sm font-semibold text-[#F5A623] transition-colors hover:bg-[#F5A623]/20 whitespace-nowrap"
+                >
+                  <IndianRupee className="h-4 w-4 shrink-0" aria-hidden="true" />
+                  Pay UPI
+                </button>
                 <button
                   type="button"
                   onClick={() => {
@@ -552,6 +577,15 @@ export function DetailsSheet({
                 </button>
               </div>
             </div>
+          </div>
+
+          {/* Direct UPI Payment (any UPI app) */}
+          <div ref={paymentSectionRef}>
+            <UpiPaymentSection
+              listing={listing}
+              defaultExpanded={focusSection === 'payment'}
+              openTrigger={upiOpenTrigger}
+            />
           </div>
 
           {/* Description */}
